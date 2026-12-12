@@ -4,7 +4,7 @@ test('shared booking journey confirms a synthetic routine appointment',async ({p
  await page.goto('/');
  await expect(page.getByRole('heading',{name:/PADX (Patient|Associate) Experience/})).toBeVisible();
  await expect(page.getByRole('heading',{name:'Book an Appointment'})).toBeVisible();
- await page.getByLabel('Provider').selectOption('provider-101');
+ await page.getByLabel('Provider').selectOption(testInfo.project.name === 'patient' ? 'provider-101' : 'provider-102');
  await page.getByLabel('Requested Service').selectOption('routine-exam');
  await page.getByRole('button',{name:'Validate and Evaluate Rules'}).click();
  await expect(page.getByText(/Authoritative Provider Validation.*verified/)).toBeVisible();

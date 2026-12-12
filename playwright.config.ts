@@ -3,7 +3,7 @@ export default defineConfig({
  testDir: './tests',
  timeout: 45000,
  retries: 0,
- workers: 1,
+ workers: 2,
  use: { headless: true, trace: 'retain-on-failure' },
  projects: [
   {name:'patient', use:{baseURL:'http://127.0.0.1:5173'}},
