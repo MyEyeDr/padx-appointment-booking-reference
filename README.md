@@ -1,6 +1,6 @@
 # PADX Appointment Booking Reference
 
-PADX is a local, synthetic reference implementation for a booking journey. It demonstrates how patient and associate experiences can use domain-owned provider facts, governed provider/practice information, hypothetical decisioning, and an authoritative Scheduling API without conflating those responsibilities.
+PADX Appointment Booking Reference is a local, synthetic reference implementation for a booking journey. It demonstrates how patient and associate experiences can use domain-owned provider facts, governed provider/practice information, hypothetical decisioning, and an authoritative Scheduling API without conflating those responsibilities.
 
 This repository is for development and architecture discussion only. It is not approved business policy, production software, authentication, or a production-readiness certification. Do not use real patient data, production credentials, or expose the local services publicly.
 
