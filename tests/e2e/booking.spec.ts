@@ -1,6 +1,7 @@
-import {test,expect} from '@playwright/test';
+import {test,expect,routeBookingApi} from '../fixtures/isolated-booking';
 
-test('shared booking journey confirms a synthetic routine appointment',async ({page},testInfo)=>{
+test('shared booking journey confirms a synthetic routine appointment',async ({page,bookingApi},testInfo)=>{
+ await routeBookingApi(page,bookingApi);
  await page.goto('/');
  await expect(page.getByRole('heading',{name:/PADX (Patient|Associate) Experience/})).toBeVisible();
  await expect(page.getByRole('heading',{name:'Book an Appointment'})).toBeVisible();
@@ -14,9 +15,14 @@ test('shared booking journey confirms a synthetic routine appointment',async ({p
  const slot=page.getByLabel('Choose an Appointment');
  const choices=await slot.locator('option').count();
  expect(choices).toBeGreaterThan(1);
- // The first available slot is selected; synthetic bookings persist in local PostgreSQL.
  await slot.selectOption({index:1});
+ const bookingResponse=page.waitForResponse(response=>response.url().endsWith('/api/scheduling/v2/bookings')&&response.request().method()==='POST');
  await page.getByRole('button',{name:'Confirm Booking'}).click();
+ const response=await bookingResponse;
+ expect(response.status()).toBe(201);
+ const created=await response.json();
+ expect(created.patient_id).toBe(bookingApi.patientId);
+ expect(created.request_key).toMatch(/^padx-[0-9a-f-]{36}$/);
  await expect(page.getByText(/Confirmed\. Booking ID/)).toBeVisible();
 });
 

@@ -50,5 +50,5 @@
     }
   },
 
-  "postCreateCommand": "python -m pip install --user -r services/api/requirements.txt"
+  "postCreateCommand": "python -m pip install --user -r services/api/requirements.txt && npm ci && npx --no-install playwright install --with-deps chromium"
 }

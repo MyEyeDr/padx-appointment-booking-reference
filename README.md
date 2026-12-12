@@ -24,7 +24,7 @@ See [docs/architecture.md](./docs/architecture.md) for component boundaries and 
 
 ## Quick start
 
-1. Open the repository in the PADX Dev Container. The Compose setup starts the workspace and PostgreSQL services; the container setup installs the Python requirements.
+1. Open the repository in the PADX Dev Container. The Compose setup starts the workspace and PostgreSQL services; container setup installs the Python requirements, locked JavaScript dependencies, and Playwright Chromium with its Linux dependencies.
 2. From a host terminal at the repository root, initialize a new database volume in order:
 
    ```sh
@@ -33,12 +33,7 @@ See [docs/architecture.md](./docs/architecture.md) for component boundaries and 
    ```
 
    These migrations are not an automatic startup step. Apply each only when needed: migration 002 adds named constraints and is not safe to reapply blindly. Do not remove the database volume to reset tests without reviewing the persistent synthetic data.
-3. In the Dev Container, install the locked JavaScript dependencies:
-
-   ```sh
-   npm ci
-   ```
-4. Start the API and each shell in separate terminals:
+3. Start the API and each shell in separate terminals:
 
    ```sh
    python -m uvicorn services.api.main:app --host 0.0.0.0 --port 8000 --reload

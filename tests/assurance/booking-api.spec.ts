@@ -1,11 +1,11 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures/isolated-booking';
 import { randomUUID } from 'node:crypto';
 
-const BASE = 'http://127.0.0.1:8000';
 const provider = 'provider-101';
 const practice = 'practice-101';
 
-test('45-minute booking reserves its interval, prevents overlap and supports idempotent recovery', async ({ request }) => {
+test('45-minute booking reserves its interval, prevents overlap and supports idempotent recovery', async ({ request, bookingApi }) => {
+  const BASE = bookingApi.url;
   const availability = await request.get(`${BASE}/api/scheduling/v2/availability`, {
     params: { provider_id: provider, practice_id: practice, duration_minutes: '45', days: '14' }
   });
@@ -38,7 +38,8 @@ test('45-minute booking reserves its interval, prevents overlap and supports ide
   expect(overlap.status()).toBe(409);
 });
 
-test('concurrent attempts for one provider and slot admit only one booking', async ({ request }) => {
+test('concurrent attempts for one provider and slot admit only one booking', async ({ request, bookingApi }) => {
+  const BASE = bookingApi.url;
   const response = await request.get(`${BASE}/api/scheduling/v2/availability`, {
     params: { provider_id: 'provider-102', practice_id: practice, duration_minutes: '30', days: '14' }
   });
