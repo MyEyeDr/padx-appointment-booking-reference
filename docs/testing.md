@@ -1,6 +1,6 @@
 # PADX Testing Guide
 
-Run commands from the repository root. Tests use synthetic data only.
+For complete installation, Dev Container, and platform-specific setup instructions, see the [repository README](../README.md). Run commands from the repository root; unless stated otherwise, run them in the Dev Container. Tests use synthetic data only.
 
 ## Frontend build
 
@@ -23,7 +23,7 @@ npm test
 
 The Dev Container installs Chromium automatically using the locked Playwright version. Outside the Dev Container, run `npm ci` followed by `npx --no-install playwright install --with-deps chromium` to install it and its Linux dependencies.
 
-Start PostgreSQL, apply migrations 001 and 002 if needed, and run FastAPI plus both Vite shells before executing tests:
+Start PostgreSQL, apply migrations 001 and 002 if needed, and start both Vite shells before executing browser tests. The Playwright fixture launches an isolated FastAPI process for each booking test; the standalone development API is not required:
 
 ```sh
 npm run test:e2e
