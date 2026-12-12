@@ -1,14 +1,54 @@
 {
   "name": "PADX Booking Reference - Local Development",
+
   "dockerComposeFile": "../compose.yaml",
   "service": "workspace",
   "workspaceFolder": "/workspace",
+
   "shutdownAction": "stopCompose",
-  "forwardPorts": [8000],
-  "customizations": {
-    "vscode": {
-      "extensions": ["ms-python.python", "ms-python.debugpy", "ms-python.vscode-pylance", "esbenp.prettier-vscode"]
+
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22"
     }
   },
+
+  "forwardPorts": [
+    8000,
+    5173,
+    5174
+  ],
+
+  "portsAttributes": {
+    "8000": {
+      "label": "Python FastAPI",
+      "onAutoForward": "notify"
+    },
+    "5173": {
+      "label": "PADX Patient Experience",
+      "onAutoForward": "notify"
+    },
+    "5174": {
+      "label": "PADX Associate Experience",
+      "onAutoForward": "notify"
+    }
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.debugpy",
+        "ms-python.vscode-pylance",
+        "esbenp.prettier-vscode",
+        "dbaeumer.vscode-eslint"
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "python.defaultInterpreterPath": "/usr/local/bin/python"
+      }
+    }
+  },
+
   "postCreateCommand": "python -m pip install --user -r services/api/requirements.txt"
 }
