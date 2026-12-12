@@ -1,3 +1,5 @@
+import {toCompatibilityRequest} from './requestMappers';
+
 export type Provider = {id:string; practice_id:string; display_name:string; supported_services:string[]; qualifications:string[]; as_of:string};
 export type VerifiedFacts = {provider_id:string;practice_id:string;service_code:string;outcome:'verified'|'incompatible'|'unavailable';reason_code:string;supported_services:string[];validated_at:string;provenance:string;facts_current:boolean};
 export type Compatibility = {outcome:'compatible'|'incompatible'|'insufficient_information';reason_code:string;explanation:string;hypothetical:boolean};
@@ -16,13 +18,11 @@ async function request<T>(url:string, options:RequestInit={}):Promise<T> {
  return response.json() as Promise<T>;
 }
 const post=<T>(url:string,body:unknown,headers:Record<string,string>={})=>request<T>(url,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body)});
+/** Typed HTTP boundary shared by the patient and associate booking experiences. */
 export const api = {
  providers:()=>request<Provider[]>('/api/data-products/provider-practice/v1/providers',{headers:localHeader}),
  validateProvider:(provider_id:string,practice_id:string,service_code:string)=>post<VerifiedFacts>('/api/provider-domain/v1/validate-provider',{provider_id,practice_id,service_code},localHeader),
- compatibility:(facts:VerifiedFacts)=>post<Compatibility>('/api/decisions/v1/provider-compatibility',{
-   service_code:facts.service_code,
-   provider:{provider_id:facts.provider_id,practice_id:facts.practice_id,supported_services:facts.supported_services,provenance:facts.provenance,freshness_confirmed:facts.outcome==='verified'&&facts.facts_current}
- },localHeader),
+ compatibility:(facts:VerifiedFacts)=>post<Compatibility>('/api/decisions/v1/provider-compatibility',toCompatibilityRequest(facts),localHeader),
  duration:(practice_id:string,service_code:string)=>post<Duration>('/api/decisions/v1/appointment-duration',{practice_id,service_code,configuration_current:true},localHeader),
  availability:(provider_id:string,practice_id:string,duration_minutes:number)=>request<{slots:string[];duration_minutes:number}>(`/api/scheduling/v2/availability?provider_id=${encodeURIComponent(provider_id)}&practice_id=${encodeURIComponent(practice_id)}&duration_minutes=${duration_minutes}&days=7`),
  book:(patient_id:string,provider_id:string,practice_id:string,starts_at:string,duration_minutes:number,key:string)=>post<Booking>('/api/scheduling/v2/bookings',{patient_id,provider_id,practice_id,starts_at,duration_minutes},{'Idempotency-Key':key}),
