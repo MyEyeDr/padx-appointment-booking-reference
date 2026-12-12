@@ -34,6 +34,7 @@ class ProviderValidationResponse(BaseModel):
 
 
 def validate_provider(request: ProviderValidationRequest) -> ProviderValidationResponse:
+    """Validate against independent synthetic domain facts, not product snapshots."""
     now = datetime.now(timezone.utc)
     facts = DOMAIN_PROVIDER_FACTS.get(request.provider_id)
     common = dict(provider_id=request.provider_id, practice_id=request.practice_id,
@@ -55,6 +56,7 @@ def validate_provider(request: ProviderValidationRequest) -> ProviderValidationR
 @router.post('/validate-provider', response_model=ProviderValidationResponse)
 def validate_endpoint(request: ProviderValidationRequest,
                       x_reference_consumer: str | None = Header(default=None)):
+    """Expose current-fact validation behind the local-only consumer marker."""
     # Development-only consumer marker. NOT real authentication or authorization.
     if x_reference_consumer != 'padx-local-reference':
         raise HTTPException(status_code=403, detail='Unrecognized local reference consumer')

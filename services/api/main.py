@@ -1,3 +1,4 @@
+"""Compose the local PADX API and register its domain and transaction routers."""
 from services.api.journey_observability import install_journey_observability
 from fastapi import FastAPI
 from services.api.scheduling import router as scheduling_router
@@ -18,4 +19,5 @@ app.include_router(duration_router)
 
 @app.get("/health")
 def health():
+    """Return API liveness without claiming database readiness."""
     return {"status": "ok", "service": "padx-reference-api"}

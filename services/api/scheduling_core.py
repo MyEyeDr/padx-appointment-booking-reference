@@ -35,6 +35,7 @@ def candidate_slots(
     duration_minutes: int,
     increment_minutes: int,
 ) -> list[datetime]:
+    """Generate synthetic UTC weekday starts that fit within 09:00–17:00."""
     now = now.astimezone(timezone.utc)
     slots: list[datetime] = []
     for offset in range(days + 1):
@@ -57,6 +58,7 @@ def overlaps(
     start2: datetime,
     end2: datetime,
 ) -> bool:
+    """Return whether half-open appointment intervals intersect."""
     return start1 < end2 and start2 < end1
 
 
@@ -65,6 +67,7 @@ def filter_available_slots(
     duration_minutes: int,
     bookings: Sequence[Mapping[str, Any]],
 ) -> list[datetime]:
+    """Remove candidate starts that overlap any confirmed booking interval."""
     return [
         start
         for start in candidates
@@ -87,6 +90,7 @@ def available_slots(
     duration_minutes: int,
     increment_minutes: int,
 ) -> list[datetime]:
+    """Read bookings once and return starts free for the full requested duration."""
     if not valid_provider(provider_id, practice_id):
         raise HTTPException(404, "Unknown provider and practice combination")
     candidates = candidate_slots(
@@ -122,6 +126,12 @@ def create_booking(
     conflict_detail: str,
     idempotency_conflict_detail: str,
 ) -> dict[str, Any]:
+    """Create or recover a booking under shared idempotency and provider locks.
+
+    The request-key lock is acquired before the provider lock so retries resolve
+    before calendar validation. The database exclusion constraint remains the
+    final protection against overlapping writes outside this application path.
+    """
     ends_at = starts_at + timedelta(minutes=duration_minutes)
     try:
         with db() as connection:
@@ -194,6 +204,7 @@ def create_booking(
 
 
 def booking_by_request(request_key: str) -> dict[str, Any] | None:
+    """Retrieve a booking by its idempotency key for safe outcome recovery."""
     with db() as connection:
         return connection.execute(
             "SELECT * FROM bookings WHERE request_key = %s", (request_key,)
@@ -201,6 +212,7 @@ def booking_by_request(request_key: str) -> dict[str, Any] | None:
 
 
 def booking_by_id(booking_id: Any) -> dict[str, Any] | None:
+    """Retrieve a booking by UUID for the legacy and v2 lookup contracts."""
     with db() as connection:
         return connection.execute(
             "SELECT * FROM bookings WHERE id = %s", (booking_id,)

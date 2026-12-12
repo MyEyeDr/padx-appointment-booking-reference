@@ -18,12 +18,14 @@ logger.setLevel(logging.INFO)
 SAFE_ID = re.compile(r'^[A-Za-z0-9_-]{8,80}$')
 
 def install_journey_observability(app: FastAPI) -> None:
+    """Install local correlation middleware once, without logging request payloads."""
     if getattr(app.state, 'padx_observability_installed', False):
         return
     app.state.padx_observability_installed = True
 
     @app.middleware('http')
     async def correlate(request: Request, call_next):
+        """Echo a safe correlation ID and log route-template outcome and duration."""
         candidate = request.headers.get('X-Correlation-ID', '')
         correlation_id = candidate if SAFE_ID.fullmatch(candidate) else str(uuid4())
         started = time.monotonic()

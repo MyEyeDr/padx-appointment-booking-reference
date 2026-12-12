@@ -53,6 +53,7 @@ class DurationDecision(BaseModel):
 
 
 def evaluate_compatibility(request: CompatibilityRequest) -> CompatibilityDecision:
+    """Evaluate synthetic compatibility, failing closed on stale or unknown facts."""
     facts = request.provider
     if not facts.freshness_confirmed:
         return CompatibilityDecision(outcome='insufficient_information', reason_code='STALE_PROVIDER_FACTS', explanation='Current provider facts must be verified before this decision.')
@@ -67,6 +68,7 @@ def evaluate_compatibility(request: CompatibilityRequest) -> CompatibilityDecisi
 
 
 def evaluate_duration(request: DurationRequest) -> DurationDecision:
+    """Resolve the illustrative duration; Scheduling still validates availability."""
     if not request.configuration_current:
         return DurationDecision(outcome='insufficient_information', reason_code='STALE_PRACTICE_CONFIG', explanation='Current practice configuration is required.')
     policy = PRACTICE_POLICIES.get(request.practice_id)
@@ -76,16 +78,19 @@ def evaluate_duration(request: DurationRequest) -> DurationDecision:
 
 
 def check_consumer(consumer: str | None) -> None:
+    """Require the local fixture marker, not credentials or authorization."""
     # A local test fixture, not authentication or authorization.
     if consumer != 'padx-local-reference':
         raise HTTPException(status_code=403, detail='Unrecognized local reference consumer')
 
 @router.post('/provider-compatibility', response_model=CompatibilityDecision)
 def provider_compatibility(request: CompatibilityRequest, x_reference_consumer: str | None = Header(default=None)):
+    """Expose the hypothetical provider-compatibility decision contract."""
     check_consumer(x_reference_consumer)
     return evaluate_compatibility(request)
 
 @router.post('/appointment-duration', response_model=DurationDecision)
 def appointment_duration(request: DurationRequest, x_reference_consumer: str | None = Header(default=None)):
+    """Expose hypothetical duration configuration for downstream Scheduling."""
     check_consumer(x_reference_consumer)
     return evaluate_duration(request)

@@ -1,6 +1,10 @@
 import React, {useEffect,useState} from 'react';
 import {api,type Provider,type Compatibility,type Duration,type Booking,type VerifiedFacts} from '../../../packages/api-clients/src/api';
 type Props={channel:'patient'|'associate';patientId:string};
+/**
+ * Shared booking flow: verify facts and hypothetical rules before asking
+ * authoritative Scheduling v2 to validate availability and commit a booking.
+ */
 export function BookingExperience({channel,patientId}:Props){
  const [providers,setProviders]=useState<Provider[]>([]);
  const [providerId,setProviderId]=useState('');

@@ -33,10 +33,12 @@ class BookingResult(BookingRequest):
 
 
 def slot_candidates(now: datetime, days: int, duration: int):
+    """Generate v2's synthetic calendar starts at 15-minute increments."""
     return scheduling_core.candidate_slots(now, days, duration, 15)
 
 
 def validate_selection(provider_id, practice_id, duration):
+    """Validate the supported synthetic provider, practice, and duration."""
     if provider_id not in PROVIDERS or practice_id != PRACTICE:
         raise HTTPException(404, 'Unknown synthetic provider or practice')
     if duration not in DURATIONS:
@@ -44,10 +46,12 @@ def validate_selection(provider_id, practice_id, duration):
 
 
 def overlaps(start1, end1, start2, end2):
+    """Use the shared half-open interval rule for v2 callers."""
     return scheduling_core.overlaps(start1, end1, start2, end2)
 
 @router.get('/availability')
 def availability(provider_id: str, practice_id: str, duration_minutes: int = Query(...), days: int = Query(7, ge=1, le=14)):
+    """Return duration-aware v2 availability after shared interval filtering."""
     validate_selection(provider_id, practice_id, duration_minutes)
     if not slot_candidates(datetime.now(timezone.utc), days, duration_minutes):
         return {'slots': [], 'duration_minutes': duration_minutes}
@@ -59,6 +63,7 @@ def availability(provider_id: str, practice_id: str, duration_minutes: int = Que
 
 @router.post('/bookings', response_model=BookingResult, status_code=201)
 def create_booking(request: BookingRequest, idempotency_key: str = Header(..., min_length=8, max_length=128)):
+    """Create or safely recover a v2 booking through the shared core."""
     validate_selection(request.provider_id, request.practice_id, request.duration_minutes)
     row = scheduling_core.create_booking(
         patient_id=request.patient_id,
@@ -76,6 +81,7 @@ def create_booking(request: BookingRequest, idempotency_key: str = Header(..., m
 
 @router.get('/bookings/by-request/{request_key}', response_model=BookingResult)
 def by_request(request_key: str):
+    """Recover a v2 booking by its idempotency key."""
     row = scheduling_core.booking_by_request(request_key)
     if not row:
         raise HTTPException(404, 'Request not found')
@@ -84,6 +90,7 @@ def by_request(request_key: str):
 
 @router.get('/bookings/{booking_id}', response_model=BookingResult)
 def get_booking(booking_id: UUID):
+    """Retrieve a v2 booking by UUID, including its derived duration."""
     row = scheduling_core.booking_by_id(booking_id)
     if not row:
         raise HTTPException(404, 'Booking not found')

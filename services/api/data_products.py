@@ -13,6 +13,8 @@ OWNER = 'Synthetic Provider Information Domain'
 SOURCE = 'Synthetic reference fixture v1'
 
 class Provider(BaseModel):
+    """Versioned provider snapshot; not authoritative current qualification evidence."""
+
     id: str
     practice_id: str
     display_name: str
@@ -21,12 +23,16 @@ class Provider(BaseModel):
     as_of: datetime
 
 class Practice(BaseModel):
+    """Versioned descriptive practice snapshot from the synthetic product."""
+
     id: str
     display_name: str
     service_codes: list[str]
     as_of: datetime
 
 class ProductMetadata(BaseModel):
+    """Governance and freshness metadata for the read-only information product."""
+
     product_id: str
     contract_version: str
     domain_owner: str
@@ -47,12 +53,14 @@ PRACTICES = {
 }
 
 def check_consumer(consumer: str | None) -> None:
+    """Enforce the local test marker; this is not an authorization check."""
     # Development-only contract check, NOT authentication or authorization.
     if consumer != 'padx-local-reference':
         raise HTTPException(status_code=403, detail='Unrecognized local reference consumer')
 
 @router.get('/metadata', response_model=ProductMetadata)
 def metadata(x_reference_consumer: str | None = Header(default=None)):
+    """Return the product contract and its static-snapshot limitations."""
     check_consumer(x_reference_consumer)
     return ProductMetadata(product_id='provider-practice-information', contract_version='1.0.0', domain_owner=OWNER,
         provenance=SOURCE, as_of=AS_OF, freshness_policy='Illustrative snapshot only. Do not use for live scheduling decisions.',
@@ -61,11 +69,13 @@ def metadata(x_reference_consumer: str | None = Header(default=None)):
 
 @router.get('/providers', response_model=list[Provider])
 def list_providers(x_reference_consumer: str | None = Header(default=None)):
+    """List synthetic provider snapshots without granting transaction authority."""
     check_consumer(x_reference_consumer)
     return list(PROVIDERS.values())
 
 @router.get('/providers/{provider_id}', response_model=Provider)
 def get_provider(provider_id: str, x_reference_consumer: str | None = Header(default=None)):
+    """Return one provider snapshot or 404 when it is absent."""
     check_consumer(x_reference_consumer)
     if provider_id not in PROVIDERS:
         raise HTTPException(status_code=404, detail='Provider not found')
@@ -73,6 +83,7 @@ def get_provider(provider_id: str, x_reference_consumer: str | None = Header(def
 
 @router.get('/practices/{practice_id}', response_model=Practice)
 def get_practice(practice_id: str, x_reference_consumer: str | None = Header(default=None)):
+    """Return one practice snapshot or 404 when it is absent."""
     check_consumer(x_reference_consumer)
     if practice_id not in PRACTICES:
         raise HTTPException(status_code=404, detail='Practice not found')
