@@ -1,0 +1,1 @@
+{"name":"@padx/patient-shell","version":"0.1.0","private":true,"type":"module","scripts":{"dev":"vite --host 0.0.0.0 --port 5173","build":"vite build"}}

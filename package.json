@@ -1,0 +1,15 @@
+{
+  "name": "padx-booking-reference-ui",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": ["apps/*", "products/*", "packages/*"],
+  "scripts": {
+    "dev:patient": "npm run dev -w @padx/patient-shell",
+    "dev:associate": "npm run dev -w @padx/associate-shell",
+    "build": "npm run build -w @padx/patient-shell && npm run build -w @padx/associate-shell",
+    "test": "vitest run"
+  },
+  "devDependencies": {"typescript": "^5.7.3", "vite": "^6.1.0", "vitest": "^2.1.8", "@vitejs/plugin-react": "^4.3.4", "@types/react": "^18.3.18", "@types/react-dom": "^18.3.5", "jsdom": "^25.0.1"},
+  "dependencies": {"react": "^18.3.1", "react-dom": "^18.3.1"}
+}
