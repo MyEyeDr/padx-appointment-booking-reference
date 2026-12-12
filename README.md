@@ -91,7 +91,7 @@ This setup keeps the checkout and Docker Engine on the remote Linux host; VS Cod
    cd padx-appointment-booking-reference
    ```
 
-3. In that remote VS Code window, choose **Dev Containers: Reopen in Container** and wait for setup to finish. Run Docker/Compose host commands later in a **remote-host terminal outside the Dev Container**; run application and test commands in the **Dev Container terminal**. Use the VS Code forwarded-port links to open the applications on the VDI. Do not open firewall rules or publish the services publicly.
+3. In that remote VS Code window, choose **File > Open Folder** and open `~/src/padx-appointment-booking-reference` on the remote host. Then choose **Dev Containers: Reopen in Container** and wait for setup to finish. Run Docker/Compose host commands later in a **remote-host terminal outside the Dev Container**; run application and test commands in the **Dev Container terminal**. Use the VS Code forwarded-port links to open the applications on the VDI. Do not open firewall rules or publish the services publicly.
 
 ### Shared Dev Container and automatic dependencies
 
@@ -159,13 +159,13 @@ PADX_RUN_DB_TESTS=1 python -m pytest services/api/tests/test_scheduling_integrat
 
 This optional test writes synthetic bookings to the shared database and does not clean them up.
 
-For browser/API end-to-end coverage, first apply both migrations and start the patient and associate UI shells as described above. The Playwright fixtures launch an isolated FastAPI process for each booking test, so the standalone FastAPI terminal is not required for this command. Then, in another **Dev Container terminal** at the repository root, run:
+For browser/API end-to-end coverage, first apply both migrations and start the standalone FastAPI server and both UI shells as described above. The full suite includes API tests that call the standalone server on port 8000; tests using the isolated booking fixture instead launch a separate FastAPI process for each test. Then, in another **Dev Container terminal** at the repository root, run:
 
 ```sh
 npm run test:e2e
 ```
 
-Playwright runs the patient and associate browser projects and API assurance tests. Booking tests create isolated, temporary PostgreSQL schemas and remove them when they shut down normally; they require database permission to create schemas and the `btree_gist` extension installed by migration 002. A successful run finishes with all selected tests passing and writes an HTML report under `playwright-report/`. For the complete test scope, caveats, or test discovery help, see [docs/testing.md](./docs/testing.md).
+Playwright runs the patient and associate browser projects and API assurance tests. Tests using the isolated booking fixture create temporary PostgreSQL schemas and remove them when they shut down normally; they require database permission to create schemas and the `btree_gist` extension installed by migration 002. A successful run finishes with all selected tests passing and writes an HTML report under `playwright-report/`. For the complete test scope, caveats, or test discovery help, see [docs/testing.md](./docs/testing.md).
 
 ## Troubleshooting
 
