@@ -12,7 +12,7 @@
     "dev:patient": "npm run dev -w @padx/patient-shell",
     "dev:associate": "npm run dev -w @padx/associate-shell",
     "build": "npm run build -w @padx/patient-shell && npm run build -w @padx/associate-shell",
-    "test": "vitest run --exclude 'tests/e2e/**'",
+    "test": "vitest run",
     "test:e2e": "playwright test"
   },
   "devDependencies": {
