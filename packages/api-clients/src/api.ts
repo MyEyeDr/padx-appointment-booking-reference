@@ -4,8 +4,11 @@ export type Compatibility = {outcome:'compatible'|'incompatible'|'insufficient_i
 export type Duration = {outcome:'determined'|'insufficient_information';duration_minutes:number|null;slot_increment_minutes:number|null;reason_code:string;explanation:string;hypothetical:boolean};
 export type Booking = {id:string;patient_id:string;provider_id:string;practice_id:string;starts_at:string;ends_at:string;duration_minutes:number;request_key:string;status:string};
 const localHeader = {'X-Reference-Consumer':'padx-local-reference'};
+const journeyCorrelationId = `padx-${crypto.randomUUID()}`;
 async function request<T>(url:string, options:RequestInit={}):Promise<T> {
- const response=await fetch(url,options);
+ const headers = new Headers(options.headers);
+ headers.set('X-Correlation-ID', journeyCorrelationId);
+ const response=await fetch(url,{...options,headers});
  if (!response.ok) {
   const body=await response.json().catch(()=>({detail:response.statusText}));
   throw new Error(typeof body.detail==='string'?body.detail:`HTTP ${response.status}`);
